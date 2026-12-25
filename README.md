@@ -26,12 +26,22 @@ $ python search.py "youtube title and thumbnail" 1
 
 Claude offers up to three matches, says which you already have, and installs nothing until you pick one and it has read the skill's files.
 
+## See what you have
+
+```
+python "$HOME/.claude/skills/shelf-first/search.py" --mine
+```
+
+Or ask Claude: "What skills do I have?" It lists what is installed and what is downloaded but not enabled, reading your machine directly, so it works before the first build.
+
+It reads `~/.claude/skills`, plugins enabled for your user account and downloaded plugin marketplaces. It does not see skills built into Claude, skills inside a single project, or skills uploaded to claude.ai.
+
 ## What is indexed
 
 | Source | How you get it |
 | --- | --- |
 | Skills in `~/.claude/skills` | You have them |
-| Plugin marketplaces already on your machine | One `claude plugin install` |
+| Plugins and marketplaces already on your machine | Already enabled, or one `claude plugin` command |
 | The public GitHub repos in [sources.json](sources.json) | One command, shown with each result |
 | [skillsclau.de](https://skillsclau.de/) public lists (off unless you ask) | Manual download from the site |
 
@@ -39,7 +49,7 @@ To include skillsclau.de, run `build.py --skillsclau`. It reads the site's sitem
 
 ## What it reads and sends
 
-- Reads the name and description of each skill on your machine and in the listed repos.
+- Reads the name and description of each skill on your machine and in the listed repos, and which plugins are switched on (`enabledPlugins` in `~/.claude/settings.json`).
 - Contacts `api.github.com` and `raw.githubusercontent.com`, plus skillsclau.de if you pass the flag.
 - Uploads nothing. The result, `catalog.json`, stays on your disk and git ignores it, because it lists your own skills.
 

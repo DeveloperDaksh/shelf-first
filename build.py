@@ -60,20 +60,63 @@ def get(url, headers=None):
             time.sleep(3 * (attempt + 1))
 
 
+def shown(path, home):
+    return "~/" + path.relative_to(home).as_posix() if path.is_relative_to(home) else path.as_posix()
+
+
 def local(home, pattern, root, status):
     for f in sorted(root.glob(pattern)):
         name, desc = describe(f.read_text(encoding="utf-8", errors="replace"), f.parent.name)
         yield {"name": name, "description": desc, "status": status,
-               "source": "this machine", "path": "~/" + f.relative_to(home).as_posix()}
+               "source": "this machine", "path": shown(f, home)}
+
+
+def settings(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+
+
+def plugin_command(verb, key, path):
+    """The key comes from a folder or file name, so it goes into a command only if it is plain."""
+    return f"claude plugin {verb} {key}" if re.fullmatch(r"[\w.-]+@[\w.-]+", key) else f"see {path}"
+
+
+def plugin_skills(home):
+    plugins = home / ".claude" / "plugins"
+    switches = settings(home / ".claude" / "settings.json").get("enabledPlugins", {})
+    seen = set()  # (marketplace, skill) already listed from an installed plugin
+    for key, installs in settings(plugins / "installed_plugins.json").get("plugins", {}).items():
+        for install in installs:
+            folder = install.get("installPath")
+            # Project installs only apply inside that project.
+            if not folder or install.get("scope") in ("project", "local"):
+                continue
+            enabled = switches.get(key) is True
+            for s in local(home, "**/SKILL.md", Path(folder), "installed" if enabled else "downloaded-not-enabled"):
+                if not enabled:
+                    s["get"] = plugin_command("enable", key, s["path"])
+                seen.add((key.rpartition("@")[2], s["name"]))
+                yield s
+    markets = plugins / "marketplaces"
+    for f in sorted(markets.glob("**/SKILL.md")):
+        parts = f.relative_to(markets).parts
+        s = next(local(home, "SKILL.md", f.parent, "downloaded-not-enabled"))
+        if (parts[0], s["name"]) in seen:
+            continue
+        in_plugin = len(parts) > 3 and parts[1] in ("plugins", "external_plugins")
+        s["get"] = (plugin_command("install", f"{parts[2]}@{parts[0]}", s["path"]) if in_plugin
+                    else f"part of the {parts[0]} marketplace, see {s['path']}")
+        yield s
 
 
 def local_skills(home):
-    mine = home / ".claude" / "skills"
+    """What this machine holds: your skills folder, installed plugins and downloaded marketplaces."""
+    root = home / ".claude" / "skills"
     # List the folders first: pathlib's glob does not follow linked ones on every Python version.
-    folders = [d for d in sorted(mine.iterdir()) if d.is_dir() and d.resolve() != HERE] if mine.is_dir() else []
-    found = [s for d in folders for s in local(home, "SKILL.md", d, "installed")]
-    return found + list(local(home, "**/SKILL.md", home / ".claude" / "plugins" / "marketplaces",
-                              "downloaded-not-enabled"))
+    folders = [d for d in sorted(root.iterdir()) if d.is_dir() and d.resolve() != HERE] if root.is_dir() else []
+    return [s for d in folders for s in local(home, "SKILL.md", d, "installed")] + list(plugin_skills(home))
 
 
 def repo_files(repo, patterns):

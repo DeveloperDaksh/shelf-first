@@ -1,6 +1,6 @@
 ---
 name: shelf-first
-description: Use when the user asks which skill to use or whether a skill exists for something; also before starting specialised work that no skill already listed in the session covers.
+description: Use when the user asks which skill to use, what skills they have, or whether a skill exists for something; also before starting specialised work that no skill already listed in the session covers.
 ---
 
 # Shelf First
@@ -12,6 +12,8 @@ python "$HOME/.claude/skills/shelf-first/search.py" "task in plain English words
 ```
 
 Use `python3` if `python` is missing.
+
+**"What skills do I have?"** Run `search.py --mine` and show the result. It cannot see built-in skills or project folders, so add the skills listed in this session that are missing from it, under their own heading.
 
 1. A skill already listed in this session that fits the task wins. Use it and say so.
 2. Otherwise search with words for the job, not the user's sentence. Weak results: try synonyms once.

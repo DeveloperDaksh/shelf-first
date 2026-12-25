@@ -1,4 +1,8 @@
-"""Suggest skills for a task. Usage: python search.py "make a promo video" [how many]"""
+"""Suggest skills for a task, or list your own.
+
+python search.py "make a promo video" [how many]
+python search.py --mine
+"""
 import json
 import math
 import re
@@ -73,12 +77,8 @@ def how_to_get(s, sources):
         return "already installed"
     if s["status"] == "on-skillsclau":
         return f"download from {s['path']} (email sign-in), then upload under Customize > Skills"
-    if s["status"] == "downloaded-not-enabled":
-        parts = s["path"].split("/")
-        at = parts.index("marketplaces")
-        command = f"claude plugin install {parts[at + 3]}@{parts[at + 1]}"
-        safe = re.fullmatch(r"claude plugin install [\w.-]+@[\w.-]+", command)
-        return command if safe else f"see {s['path']}"
+    if s.get("get"):  # worked out by build.py for plugins on this machine
+        return s["get"]
     known = sources.get(s["source"], {}).get("install")
     if known:
         return known
@@ -86,6 +86,17 @@ def how_to_get(s, sources):
     if re.fullmatch(r"\w[\w.-]*", s["name"]):
         return f"npx skills add {s['source']} --skill {s['name']}"
     return f"npx skills add {s['source']}  (then pick it from the list)"
+
+
+def mine(skills):
+    """A plain list of what is on this machine."""
+    lines = []
+    for status, title in (("installed", "Installed"), ("downloaded-not-enabled", "Downloaded, not enabled")):
+        group = {s["name"]: s["description"] for s in skills if s["status"] == status}
+        lines.append(f"\n{title} ({len(group)})")
+        lines += [f"- {name}: {group[name][:90]}" for name in sorted(group, key=str.lower)]
+    lines.append("\nNot listed: skills built into Claude, skills inside one project, uploads to claude.ai.")
+    return "\n".join(lines).strip()
 
 
 def read_json(path, missing):
@@ -97,6 +108,10 @@ def read_json(path, missing):
 def main(argv):
     if not argv:
         raise SystemExit(__doc__)
+    if argv[0] == "--mine":  # read live, so it works before the first build
+        from build import local_skills
+        print(mine(local_skills(Path.home())))
+        return
     catalog = read_json(HERE / "catalog.json", "No catalogue yet: run python build.py")
     sources = read_json(HERE / "sources.json", "sources.json is missing")
     notes = HERE / "worked.txt"
