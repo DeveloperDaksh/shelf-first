@@ -1,0 +1,41 @@
+{
+  "alisa0808/vox-director": {
+    "skills": ["^SKILL\\.md$"],
+    "install": "git clone https://github.com/Alisa0808/vox-director \"$HOME/.claude/skills/vox-director\""
+  },
+  "bangtutorial/bang-motion": {
+    "skills": ["^SKILL\\.md$"],
+    "install": "claude plugin marketplace add bangtutorial/bang-motion; claude plugin install bang-motion@bang-motion"
+  },
+  "cloveric/claude-drawing-skill": {
+    "skills": ["^SKILL\\.md$"],
+    "install": "git clone https://github.com/cloveric/claude-drawing-skill \"$HOME/.claude/skills/claude-drawing\""
+  },
+  "ckorhonen/claude-skills": {
+    "skills": ["^skills/[^/]+/SKILL\\.md$"]
+  },
+  "0xsline/OpenChatCut": {
+    "skills": ["^skills/.+/SKILL\\.md$"]
+  },
+  "openfilm/openfilm": {
+    "skills": ["^(skills|plugins/[^/]+/skills)/[^/]+/SKILL\\.md$"]
+  },
+  "heygen-com/hyperframes": {
+    "skills": ["^skills/.+/SKILL\\.md$"],
+    "install": "npx skills add heygen-com/hyperframes"
+  },
+  "pbakaus/impeccable": {
+    "skills": ["^plugin/skills/[^/]+/SKILL\\.md$"],
+    "install": "npx impeccable install"
+  },
+  "leonxlnx/taste-skill": {
+    "skills": ["^skills/[^/]+/SKILL\\.md$"]
+  },
+  "emilkowalski/skills": {
+    "skills": ["^skills/[^/]+/SKILL\\.md$"]
+  },
+  "jakeschincariol/youtube-agent-skill": {
+    "skills": ["^skills/[^/]+/SKILL\\.md$"],
+    "install": "claude plugin marketplace add Jakeschincariol/youtube-agent-skill; claude plugin install youtube-agent"
+  }
+}
